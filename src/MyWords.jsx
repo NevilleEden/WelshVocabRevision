@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Download, Upload, X } from "lucide-react";
+import { loadSpellList, checkWelsh } from "./spell.js";
 
 /* ---------------------------------------------------------------
    A learner's own words.
@@ -74,10 +75,32 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
   const [message, setMessage] = useState(null); // { kind: 'ok'|'warn', text }
   const fileRef = useRef(null);
   const cyRef = useRef(null);
+  // Spelling check: issues found for the Welsh as last checked. Pressing
+  // Add again with the same Welsh adds it anyway.
+  const [issues, setIssues] = useState([]);
+  const [checkedCy, setCheckedCy] = useState(null);
+  const [spellOk, setSpellOk] = useState(null); // null loading, true ready, false unavailable
+
+  useEffect(() => {
+    let live = true;
+    loadSpellList().then((ok) => live && setSpellOk(ok));
+    return () => { live = false; };
+  }, []);
 
   const ownKeys = new Set(ownWords.map((w) => keyOf(w.cy)));
 
-  const update = (field) => (e) => setDraft((d) => ({ ...d, [field]: e.target.value }));
+  const update = (field) => (e) => {
+    const v = e.target.value;
+    setDraft((d) => ({ ...d, [field]: v }));
+    if (field === "cy") { setIssues([]); setCheckedCy(null); }
+  };
+
+  const applySuggestion = (wrong, right) => {
+    const re = new RegExp("(^|[^\\p{L}])" + wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[^\\p{L}])", "iu");
+    setDraft((d) => ({ ...d, cy: d.cy.replace(re, (m, pre) => pre + right) }));
+    setIssues((list) => list.filter((i) => i.word !== wrong));
+    setCheckedCy(null);
+  };
 
   const add = (e) => {
     e.preventDefault();
@@ -90,6 +113,15 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
     if (ownKeys.has(k)) {
       setMessage({ kind: "warn", text: `Mae “${w.cy}” yn eich rhestr yn barod. · “${w.cy}” is already in your list.` });
       return;
+    }
+    if (checkedCy !== w.cy) {
+      const found = checkWelsh(w.cy);
+      if (found.length) {
+        setIssues(found);
+        setCheckedCy(w.cy);
+        setMessage(null);
+        return;
+      }
     }
     if (ownWords.length >= MAX_WORDS) {
       setMessage({ kind: "warn", text: `Uchafswm ${MAX_WORDS} gair. · Limit of ${MAX_WORDS} words.` });
@@ -105,6 +137,8 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
         : `Wedi ychwanegu “${w.cy}”. · Added “${w.cy}”.`,
     });
     setDraft(empty);
+    setIssues([]);
+    setCheckedCy(null);
     setTimeout(() => cyRef.current && cyRef.current.focus(), 30);
   };
 
@@ -224,7 +258,33 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
           <span className="mono xxs muted">Nodyn · Note</span>
           <input className="type-input" value={draft.note} onChange={update("note")} maxLength={MAX_NOTE} autoComplete="off" placeholder="e.e. lluosog, enghraifft · e.g. plural, example" />
         </label>
-        <button type="submit" className="check-btn add-btn"><Plus size={15} /> Ychwanegu · Add</button>
+        {issues.length > 0 && (
+          <div className="spell-box" role="status">
+            <p className="mono xs text-gorse spell-head">
+              Ddim yn y rhestr sillafu · Not in the spelling list:
+            </p>
+            {issues.map((i) => (
+              <div key={i.word} className="spell-row">
+                <span className="spell-word">{i.word}</span>
+                {i.suggestions.length > 0 ? (
+                  <span className="mono xxs muted"> → </span>
+                ) : (
+                  <span className="mono xxs muted"> (dim awgrymiadau · no suggestions)</span>
+                )}
+                {i.suggestions.map((sg) => (
+                  <button type="button" key={sg} className="sugg-btn mono xs" onClick={() => applySuggestion(i.word, sg)}>{sg}</button>
+                ))}
+              </div>
+            ))}
+            <p className="mono xxs muted spell-foot">
+              Gall gair cywir fod ar goll o'r rhestr, yn enwedig geiriau tafodiaith. Gwiriwch, neu pwyswch Ychwanegu eto i'w gadw.
+              <br />A correct word may be missing from the list, especially dialect words. Check it, or press Add again to keep it.
+            </p>
+          </div>
+        )}
+        <button type="submit" className="check-btn add-btn">
+          <Plus size={15} /> {issues.length > 0 && checkedCy === sanitiseWord(draft)?.cy ? "Ychwanegu beth bynnag · Add anyway" : "Ychwanegu · Add"}
+        </button>
       </form>
 
       {message && <p className={`mono xs mywords-msg ${message.kind === "ok" ? "text-moss" : "text-gorse"}`} role="status">{message.text}</p>}
@@ -241,6 +301,10 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
       <p className="mono xxs muted mywords-privacy">
         Mae'ch geiriau'n cael eu cadw yn y porwr hwn yn unig. Lawrlwythwch gopi i'w symud i ddyfais arall neu i'w cadw'n ddiogel.
         <br />Your words are saved in this browser only. Download a backup to move them to another device or keep them safe.
+        <br />
+        {spellOk === false
+          ? "Methu llwytho'r rhestr sillafu: dim gwirio am y tro. · Spelling list didn't load: no checking for now."
+          : <>Gwirio sillafu gyda geiriadur sillafu Prifysgol Bangor · Spelling check uses Bangor University's spelling dictionary (<a href="/NOTICE-geiriau-sillafu.txt" target="_blank" rel="noopener" className="muted">LGPL</a>).</>}
       </p>
 
       {ownWords.length > 0 ? (

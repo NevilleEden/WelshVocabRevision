@@ -71,3 +71,18 @@ Because a browser keeps saved data per web address, the
 save and restore a JSON file of the words and progress marks. That's
 how a learner moves to another device, and how words survive if the
 app ever moves to a new address. Nothing is sent to any server.
+
+## Spelling check
+
+When a learner adds a word, its Welsh is checked against
+`public/geiriau-sillafu.json` (about 80,700 words). The list is
+Bangor University's Welsh spelling dictionary (hunspell-cy, LGPL v3 or
+later; see `public/NOTICE-geiriau-sillafu.txt` and the licence files
+beside it), as used in the Odliadur app. It loads only when the
+"add words" panel is opened.
+
+The list has no mutated forms, so the check also tries the unmutated
+form (nghadair → cadair, ddysgu → dysgu, henw → enw). Unknown words
+get up to three suggestions (a swapped pair of letters counts as one
+mistake). The check only warns: pressing Add again keeps the word,
+because some correct dialect words (e.g. moyn) aren't in the list.

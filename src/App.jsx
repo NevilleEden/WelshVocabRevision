@@ -1206,6 +1206,13 @@ function Shell({ children }) {
         .mywords-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; color: #F1EDE4; }
         .mywords-cy { font-weight: 600; }
         .empty-card { text-align: center; }
+        .spell-box { border: 1px solid rgba(227,163,62,0.4); background: rgba(227,163,62,0.07); border-radius: 12px; padding: 10px 12px; }
+        .spell-head { margin: 0 0 6px; }
+        .spell-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0; color: #F1EDE4; font-size: 14px; }
+        .spell-word { font-weight: 600; text-decoration: underline wavy rgba(227,163,62,0.8); text-underline-offset: 3px; }
+        .sugg-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #F1EDE4; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+        .sugg-btn:hover { border-color: rgba(255,255,255,0.4); }
+        .spell-foot { margin: 8px 0 0; line-height: 1.5; }
         .empty-title { font-size: 24px; margin: 0 0 8px; }
         @media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
         .version-marker { margin-top: 6px; opacity: 0.55; }
