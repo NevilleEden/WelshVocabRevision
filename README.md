@@ -58,3 +58,16 @@ All the vocabulary lives in the `WORDS` array near the top of
 entries in the same style as the existing ones, save, and redeploy
 (or just `git push` if it's connected to Vercel — it'll redeploy
 automatically).
+
+## Your own words (Fy ngeiriau)
+
+Learners can add their own words (Welsh, English, and optionally type,
+gender and a note) and revise them on their own or mixed with the
+site's list. They're saved in the browser's `localStorage`
+(`geirfa-own-words-v1`); the chosen list is `geirfa-pool-v1`.
+
+Because a browser keeps saved data per web address, the
+**Lawrlwytho copi / Llwytho copi** (download / load backup) buttons
+save and restore a JSON file of the words and progress marks. That's
+how a learner moves to another device, and how words survive if the
+app ever moves to a new address. Nothing is sent to any server.

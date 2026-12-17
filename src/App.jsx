@@ -10,7 +10,9 @@ import {
   ChevronRight,
   Volume2,
   VolumeX,
+  ListPlus,
 } from "lucide-react";
+import MyWords, { loadOwnWords, saveOwnWords, OWN_PREFIX } from "./MyWords.jsx";
 
 /* ---------------------------------------------------------------
    Geirfa — word data
@@ -497,6 +499,18 @@ function pickWeighted(items, progress, avoidId) {
 }
 
 const STORAGE_KEY = "geirfa-progress-v1";
+const POOL_KEY = "geirfa-pool-v1"; // which list to revise: all | site | mine
+
+const keyOf = (cy) => norm(cy).replace(/\s+/g, "-");
+
+function loadPool() {
+  try {
+    const v = localStorage.getItem(POOL_KEY);
+    return v === "site" || v === "mine" ? v : "all";
+  } catch (e) {
+    return "all";
+  }
+}
 
 function loadProgress() {
   try {
@@ -508,14 +522,39 @@ function loadProgress() {
 }
 
 export default function App() {
-  const items = useMemo(
+  const builtIn = useMemo(
     () =>
       WORDS.map((w) => ({
         ...w,
-        id: norm(w.cy).replace(/\s+/g, "-"),
+        id: keyOf(w.cy),
       })),
     []
   );
+  const builtInKeys = useMemo(() => new Set(builtIn.map((w) => w.id)), [builtIn]);
+
+  // The learner's own words, saved in this browser only.
+  const [ownWords, setOwnWordsState] = useState(loadOwnWords);
+  const setOwnWords = useCallback((list) => {
+    setOwnWordsState(list);
+    saveOwnWords(list);
+  }, []);
+  const ownItems = useMemo(
+    () => ownWords.map((w) => ({ ...w, id: OWN_PREFIX + keyOf(w.cy), own: true })),
+    [ownWords]
+  );
+
+  const [pool, setPoolState] = useState(loadPool);
+  const setPool = (v) => {
+    setPoolState(v);
+    try { localStorage.setItem(POOL_KEY, v); } catch (e) { /* ignore */ }
+  };
+  const [showMyWords, setShowMyWords] = useState(false);
+
+  const items = useMemo(() => {
+    if (pool === "site") return builtIn;
+    if (pool === "mine") return ownItems;
+    return [...builtIn, ...ownItems];
+  }, [pool, builtIn, ownItems]);
 
   const [progress, setProgress] = useState(loadProgress);
   const [current, setCurrent] = useState(null);
@@ -570,12 +609,20 @@ export default function App() {
 
   // Pick the first word on mount (localStorage is synchronous, so
   // progress is already available — no async loading gate needed).
+  // Also re-pick when the chosen list changes, or the current word is deleted.
   useEffect(() => {
-    if (!current) {
+    if (items.length === 0) {
+      if (current) setCurrent(null);
+      return;
+    }
+    if (!current || !items.some((w) => w.id === current.id)) {
       setCurrent(pickWeighted(items, progress, null));
+      setFlipped(false);
+      setTyped("");
+      setVerdict(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [items]);
 
   const saveProgress = useCallback((next) => {
     setProgress(next);
@@ -645,9 +692,54 @@ export default function App() {
     saveProgress({});
   };
 
+  const listControls = (
+    <div className="row wrap gap-2 mb-6">
+      <ToggleGroup>
+        <ToggleButton active={pool === "all"} onClick={() => setPool("all")}>Y cyfan</ToggleButton>
+        <ToggleButton active={pool === "site"} onClick={() => setPool("site")}>Rhestr y wefan</ToggleButton>
+        <ToggleButton active={pool === "mine"} onClick={() => setPool("mine")}>Fy ngeiriau ({ownWords.length})</ToggleButton>
+      </ToggleGroup>
+      <button onClick={() => setShowMyWords((v) => !v)} className="pill-btn mono xs">
+        <ListPlus size={13} /> {showMyWords ? "Cuddio fy ngeiriau" : "Ychwanegu geiriau"}
+      </button>
+    </div>
+  );
+
+  const myWordsPanel = showMyWords && (
+    <MyWords
+      ownWords={ownWords}
+      setOwnWords={setOwnWords}
+      builtInKeys={builtInKeys}
+      keyOf={keyOf}
+      progress={progress}
+      saveProgress={saveProgress}
+      onClose={() => setShowMyWords(false)}
+    />
+  );
+
+  if (items.length === 0) {
+    return (
+      <Shell>
+        {listControls}
+        {myWordsPanel}
+        {!showMyWords && (
+          <div className="slate-card empty-card">
+            <p className="chalk-display empty-title">Dim geiriau yma eto</p>
+            <p className="muted">No words here yet. Add your own words, and they'll be saved in this browser for revising.</p>
+            <button onClick={() => setShowMyWords(true)} className="check-btn add-btn mt-4">
+              <ListPlus size={15} /> Ychwanegu geiriau · Add words
+            </button>
+          </div>
+        )}
+      </Shell>
+    );
+  }
+
   if (!current) {
     return (
       <Shell>
+        {listControls}
+        {myWordsPanel}
         <div className="loading-wrap">
           <Loader2 className="spin" size={28} />
           <p className="mono small muted">Yn llwytho'r geirfa…</p>
@@ -688,6 +780,8 @@ export default function App() {
 
   return (
     <Shell>
+      {listControls}
+      {myWordsPanel}
       {/* Header controls */}
       <div className="row-between wrap gap-3 mb-6">
         <div className="row gap-3 mono xs muted">
@@ -758,6 +852,7 @@ export default function App() {
           <div className="row gap-2">
             <span className="mono xxs uppercase muted spaced">{current.type || ""}</span>
             {current.g && <GenderBadge g={current.g} />}
+            {current.own && <span className="own-badge mono xxs">fy ngair</span>}
           </div>
           {status !== STATUS.NEW && (
             <span
@@ -893,7 +988,7 @@ export default function App() {
       )}
 
       <p className="footer-text mono xxs muted">
-        {items.length} gair yn y gronfa · {sessionSeen} wedi'u gweld y sesiwn yma
+        {items.length} gair yn y rhestr hon · {sessionSeen} wedi'u gweld y sesiwn yma
       </p>
       <p className="footer-text mono xxs muted version-marker">
         Adeiladwyd {formatBuildTime(__BUILD_TIME__)} · {__COMMIT_SHA__}
@@ -989,7 +1084,7 @@ function Shell({ children }) {
         .toggle-btn {
           display: flex; align-items: center; gap: 6px;
           background: transparent; border: none; color: #9BA3AD;
-          padding: 7px 14px; border-radius: 999px; cursor: pointer;
+          padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
           font-family: 'IBM Plex Mono', monospace; font-size: 12px;
           transition: all 0.15s ease;
         }
@@ -1092,6 +1187,27 @@ function Shell({ children }) {
         .next-btn:hover { filter: brightness(0.95); }
 
         .footer-text { margin-top: 30px; text-align: center; }
+
+        .mb-4 { margin-bottom: 14px; }
+        .mt-4 { margin-top: 16px; }
+        .en { font-family: 'Work Sans', sans-serif; font-weight: 400; font-size: 0.6em; margin-left: 6px; }
+        .own-badge { color: #C9B2E8; border: 1px solid rgba(201,178,232,0.45); background: rgba(201,178,232,0.12); padding: 2px 7px; border-radius: 999px; }
+        .mywords-title { font-size: 22px; margin: 0; }
+        .mywords-form { display: grid; gap: 10px; }
+        .field { display: grid; gap: 4px; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .mywords-form select.type-input { appearance: auto; padding: 11px 12px; }
+        .add-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .mywords-msg { margin: 12px 0 0; }
+        .mywords-backup { margin-top: 16px; }
+        .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mywords-privacy { margin: 10px 0 14px; line-height: 1.5; }
+        .mywords-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
+        .mywords-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; color: #F1EDE4; }
+        .mywords-cy { font-weight: 600; }
+        .empty-card { text-align: center; }
+        .empty-title { font-size: 24px; margin: 0 0 8px; }
+        @media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
         .version-marker { margin-top: 6px; opacity: 0.55; }
 
         .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 96px 0; }
