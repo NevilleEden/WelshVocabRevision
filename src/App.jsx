@@ -11,6 +11,7 @@ import {
   Volume2,
   VolumeX,
   ListPlus,
+  Languages,
 } from "lucide-react";
 import MyWords, { loadOwnWords, saveOwnWords, OWN_PREFIX } from "./MyWords.jsx";
 import Bi from "./Bi.jsx";
@@ -826,8 +827,18 @@ export default function App() {
           <StatPill label={<Bi stack cy="Meistrolwyd" en="Mastered" />} value={counts.mastered} dotClass="dot-moss" />
         </div>
         <div className="row gap-2">
-          <button onClick={toggleEnglish} className="ghost-btn mono xs" aria-pressed={english}>
-            {english ? <Bi stack cy="Saesneg: ymlaen" en="English: on" /> : "Saesneg: i ffwrdd"}
+          <button
+            onClick={toggleEnglish}
+            className={`pill-btn mono xs english-toggle ${english ? "is-on" : ""}`}
+            aria-pressed={english}
+            title={english ? "Cuddio'r Saesneg · Hide the English" : "Dangos y Saesneg · Show the English"}
+          >
+            <Languages size={13} />
+            {/* This label always shows its English, so the switch can be found to turn English back on. */}
+            <span className="bi bi-stack">
+              <span className="bi-cy">{english ? "Saesneg: ymlaen" : "Saesneg: i ffwrdd"}</span>
+              <span className="bi-en-always" lang="en">{english ? "English: on" : "English: off (tap to show)"}</span>
+            </span>
           </button>
           <button
             onClick={() => {
@@ -1257,6 +1268,10 @@ function Shell({ children, english = true }) {
         .gender-badge .bi-en::before { content: ""; }
         .gender-badge .bi-en { margin-left: 0.3em; font-family: inherit; }
         .bi-en-line { opacity: 0.75; }
+        .bi-en-always { opacity: 0.8; font-size: 0.8em; font-family: 'Work Sans', sans-serif; }
+        .english-toggle { padding: 5px 12px; }
+        .english-toggle.is-on { border-color: rgba(124,147,168,0.6); color: #C9D4DE; }
+        .english-toggle:not(.is-on) { border-color: rgba(227,163,62,0.6); color: #E3A33E; }
         .bi-cy { white-space: nowrap; }
         .stat-pill { gap: 6px; }
         .stat-pill .bi-stack { align-items: flex-start; }
