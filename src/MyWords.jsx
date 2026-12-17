@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Download, Upload, X, Search, Check } from "lucide-react";
 import { loadSpellList, checkWelsh } from "./spell.js";
 import { loadLookup, lookup } from "./lookup.js";
+import Bi from "./Bi.jsx";
 
 /* ---------------------------------------------------------------
    A learner's own words.
@@ -31,6 +32,7 @@ export const TYPES = [
   ["pattern", "patrwm · pattern"],
 ];
 
+const TYPE_EN = { noun: "noun", verb: "verb", adj: "adj.", adv: "adv.", prep: "prep.", pattern: "pattern", proper: "name" };
 const TYPE_SHORT = { noun: "enw", verb: "berf", adj: "ans.", adv: "adf.", prep: "ardd.", idiom: "idiom", pattern: "patrwm", proper: "enw priod" };
 
 const clean = (s, max) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max);
@@ -255,7 +257,7 @@ export default function MyWords({ ownWords, setOwnWords, siteWords, builtInKeys,
       <div className="row-between mb-4">
         <h2 className="chalk-display mywords-title">Fy ngeiriau <span className="muted en">My words</span></h2>
         <button onClick={onClose} className="ghost-btn mono xs" aria-label="Cau · Close">
-          <X size={15} /> Cau
+          <X size={15} /> <Bi cy="Cau" en="Close" />
         </button>
       </div>
 
@@ -287,16 +289,20 @@ export default function MyWords({ ownWords, setOwnWords, siteWords, builtInKeys,
               <li key={r.cy + "|" + r.type + "|" + r.g + "|" + r.source} className="result">
                 <div className="result-text">
                   <span className="result-cy" style={r.g === "m" ? { color: "#7FB0E0" } : r.g === "f" ? { color: "#E896B8" } : undefined}>{r.cy}</span>
-                  {r.g && <span className="mono xxs muted"> {r.g === "m" ? "g." : "b."}</span>}
-                  {r.type && <span className="mono xxs muted"> · {TYPE_SHORT[r.type] || r.type}</span>}
-                  {r.source === "site" && <span className="site-tag mono xxs">rhestr y wefan</span>}
+                  {(r.type || r.g) && (
+                    <span className="mono xxs muted">
+                      {" "}{[TYPE_SHORT[r.type] || r.type, r.g === "m" ? "g." : r.g === "f" ? "b." : ""].filter(Boolean).join(" ")}
+                      <span className="bi-en" lang="en">{[TYPE_EN[r.type] || r.type, r.g === "m" ? "masc." : r.g === "f" ? "fem." : ""].filter(Boolean).join(", ")}</span>
+                    </span>
+                  )}
+                  {r.source === "site" && <span className="site-tag mono xxs"><Bi cy="rhestr y wefan" en="site list" /></span>}
                   <div className="result-en">{r.en}</div>
                 </div>
                 {have ? (
-                  <span className="mono xs text-moss result-have"><Check size={14} /> Gennych</span>
+                  <span className="mono xs text-moss result-have"><Check size={14} /> <Bi stack cy="Gennych" en="Added" /></span>
                 ) : (
                   <button type="button" className="sugg-btn mono xs" onClick={() => addWord({ cy: r.cy, en: r.en, type: r.type, g: r.g, note: r.note })}>
-                    <Plus size={13} /> Ychwanegu
+                    <Plus size={13} /> <Bi stack cy="Ychwanegu" en="Add" />
                   </button>
                 )}
               </li>

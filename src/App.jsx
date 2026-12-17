@@ -13,6 +13,7 @@ import {
   ListPlus,
 } from "lucide-react";
 import MyWords, { loadOwnWords, saveOwnWords, OWN_PREFIX } from "./MyWords.jsx";
+import Bi from "./Bi.jsx";
 
 /* ---------------------------------------------------------------
    Geirfa — word data
@@ -501,6 +502,7 @@ function pickWeighted(items, progress, avoidId) {
 const STORAGE_KEY = "geirfa-progress-v1";
 const POOL_KEY = "geirfa-pool-v1"; // which list to revise: all | site | mine
 const VOICE_KEY = "geirfa-voice-v1";
+const ENGLISH_KEY = "geirfa-english-v1"; // show English help: "on" (default) | "off"
 
 // Bangor's speech service has northern and southern female voices but
 // no southern male one (checked Dec 2026), so both choices use a female
@@ -590,6 +592,16 @@ export default function App() {
   // chosen voice (see VOICES), since it's the fastest/most predictable engine for short,
   // isolated words, and Welsh-only mode avoids any risk of a short word
   // being mis-detected as English by the bilingual model.
+  const [english, setEnglishState] = useState(() => {
+    try { return localStorage.getItem(ENGLISH_KEY) !== "off"; } catch (e) { return true; }
+  });
+  const toggleEnglish = () => {
+    setEnglishState((v) => {
+      try { localStorage.setItem(ENGLISH_KEY, v ? "off" : "on"); } catch (e) { /* ignore */ }
+      return !v;
+    });
+  };
+  const [confirmReset, setConfirmReset] = useState(false);
   const [voice, setVoiceState] = useState(loadVoice);
   const setVoice = (v) => {
     setVoiceState(v);
@@ -618,11 +630,11 @@ export default function App() {
     audio.onended = () => setSpeaking(false);
     audio.onerror = () => {
       setSpeaking(false);
-      setSpeechError("Methu clywed y gair — gwasanaeth i lawr, neu broblem gysylltu");
+      setSpeechError("Methu clywed y gair: gwasanaeth i lawr, neu broblem gysylltu · Couldn't play the word: service down or connection problem");
     };
     audio.play().catch((err) => {
       setSpeaking(false);
-      setSpeechError("Methu chwarae (" + (err.name || "gwall") + ")");
+      setSpeechError("Methu chwarae · Couldn't play (" + (err.name || "gwall") + ")");
     });
   }, [voice]);
 
@@ -718,12 +730,12 @@ export default function App() {
   const listControls = (
     <div className="row wrap gap-2 mb-6">
       <ToggleGroup>
-        <ToggleButton active={pool === "all"} onClick={() => setPool("all")}>Y cyfan</ToggleButton>
-        <ToggleButton active={pool === "site"} onClick={() => setPool("site")}>Rhestr y wefan</ToggleButton>
-        <ToggleButton active={pool === "mine"} onClick={() => setPool("mine")}>Fy ngeiriau ({ownWords.length})</ToggleButton>
+        <ToggleButton active={pool === "all"} onClick={() => setPool("all")}><Bi stack cy="Y cyfan" en="All words" /></ToggleButton>
+        <ToggleButton active={pool === "site"} onClick={() => setPool("site")}><Bi stack cy="Rhestr y wefan" en="Site list" /></ToggleButton>
+        <ToggleButton active={pool === "mine"} onClick={() => setPool("mine")}><Bi stack cy={`Fy ngeiriau (${ownWords.length})`} en="My words" /></ToggleButton>
       </ToggleGroup>
       <button onClick={() => setShowMyWords((v) => !v)} className="pill-btn mono xs">
-        <ListPlus size={13} /> {showMyWords ? "Cuddio fy ngeiriau" : "Ychwanegu geiriau"}
+        <ListPlus size={13} /> {showMyWords ? <Bi cy="Cuddio fy ngeiriau" en="Hide my words" /> : <Bi cy="Ychwanegu geiriau" en="Add words" />}
       </button>
     </div>
   );
@@ -743,7 +755,7 @@ export default function App() {
 
   if (items.length === 0) {
     return (
-      <Shell>
+      <Shell english={english}>
         {listControls}
         {myWordsPanel}
         {!showMyWords && (
@@ -761,12 +773,12 @@ export default function App() {
 
   if (!current) {
     return (
-      <Shell>
+      <Shell english={english}>
         {listControls}
         {myWordsPanel}
         <div className="loading-wrap">
           <Loader2 className="spin" size={28} />
-          <p className="mono small muted">Yn llwytho'r geirfa…</p>
+          <p className="mono small muted"><Bi cy="Yn llwytho'r geirfa…" en="Loading…" /></p>
         </div>
       </Shell>
     );
@@ -803,25 +815,36 @@ export default function App() {
     status === "struggling" ? "card-struggling" : status === "mastered" ? "card-mastered" : "card-new";
 
   return (
-    <Shell>
+    <Shell english={english}>
       {listControls}
       {myWordsPanel}
       {/* Header controls */}
       <div className="row-between wrap gap-3 mb-6">
         <div className="row gap-3 mono xs muted">
-          <StatPill label="Heb farcio" value={counts.new} dotClass="dot-slateblue" />
-          <StatPill label="Yn anodd" value={counts.struggling} dotClass="dot-gorse" />
-          <StatPill label="Meistrolwyd" value={counts.mastered} dotClass="dot-moss" />
+          <StatPill label={<Bi stack cy="Heb farcio" en="Not marked" />} value={counts.new} dotClass="dot-slateblue" />
+          <StatPill label={<Bi stack cy="Yn anodd" en="Hard" />} value={counts.struggling} dotClass="dot-gorse" />
+          <StatPill label={<Bi stack cy="Meistrolwyd" en="Mastered" />} value={counts.mastered} dotClass="dot-moss" />
         </div>
-        <button onClick={resetAll} className="ghost-btn mono xs">
-          <RotateCcw size={13} />
-          Ailosod cynnydd
-        </button>
+        <div className="row gap-2">
+          <button onClick={toggleEnglish} className="ghost-btn mono xs" aria-pressed={english}>
+            {english ? <Bi stack cy="Saesneg: ymlaen" en="English: on" /> : "Saesneg: i ffwrdd"}
+          </button>
+          <button
+            onClick={() => {
+              if (confirmReset) { resetAll(); setConfirmReset(false); }
+              else { setConfirmReset(true); setTimeout(() => setConfirmReset(false), 4000); }
+            }}
+            className={`ghost-btn mono xs ${confirmReset ? "text-gorse" : ""}`}
+          >
+            <RotateCcw size={13} />
+            {confirmReset ? <Bi stack cy="Siŵr? Pwyswch eto" en="Sure? Tap again" /> : <Bi stack cy="Ailosod cynnydd" en="Reset progress" />}
+          </button>
+        </div>
       </div>
 
       {attempted > 0 && (
         <div className="accuracy-row mono xs muted mb-6">
-          Cywirdeb y sesiwn:{" "}
+          <Bi cy="Cywirdeb y sesiwn" en="Session accuracy" />:{" "}
           <span className="accuracy-value">
             {Math.round((correctCount / attempted) * 100)}%
           </span>{" "}
@@ -841,7 +864,7 @@ export default function App() {
               setSpeechError(null);
             }}
           >
-            <Layers size={14} /> Fflachgardiau
+            <Layers size={14} /> <Bi stack cy="Fflachgardiau" en="Flashcards" />
           </ToggleButton>
           <ToggleButton
             active={mode === "type"}
@@ -851,7 +874,7 @@ export default function App() {
               setSpeechError(null);
             }}
           >
-            <Keyboard size={14} /> Teipio
+            <Keyboard size={14} /> <Bi stack cy="Teipio" en="Typing" />
           </ToggleButton>
         </ToggleGroup>
 
@@ -866,7 +889,7 @@ export default function App() {
           className="pill-btn mono xs"
         >
           <ArrowLeftRight size={13} />
-          {direction === "cy-en" ? "Cymraeg → Saesneg" : "Saesneg → Cymraeg"}
+          {direction === "cy-en" ? <Bi cy="Cymraeg → Saesneg" en="Welsh → English" /> : <Bi cy="Saesneg → Cymraeg" en="English → Welsh" />}
         </button>
 
         <label className="voice-pick pill-btn mono xs">
@@ -893,7 +916,7 @@ export default function App() {
             <span
               className={`mono xxs uppercase spaced ${status === "struggling" ? "text-gorse" : "text-moss"}`}
             >
-              {status === "struggling" ? "Yn anodd" : "Meistrolwyd"}
+              {status === "struggling" ? <Bi cy="Yn anodd" en="Hard" /> : <Bi cy="Meistrolwyd" en="Mastered" />}
             </span>
           )}
         </div>
@@ -911,7 +934,7 @@ export default function App() {
                 onClick={() => speakWelsh(current.cy)}
                 disabled={speaking}
                 className={`speak-btn ${speechError ? "speak-btn-error" : ""}`}
-                title={speechError ? speechError + " (cliciwch eto)" : "Gwrando"}
+                title={speechError ? speechError + " (cliciwch eto · tap again)" : "Gwrando · Listen"}
               >
                 {speaking ? (
                   <Loader2 size={20} className="spin" />
@@ -938,7 +961,7 @@ export default function App() {
                     onClick={() => speakWelsh(current.cy)}
                     disabled={speaking}
                     className={`speak-btn ${speechError ? "speak-btn-error" : ""}`}
-                    title={speechError ? speechError + " (cliciwch eto)" : "Gwrando"}
+                    title={speechError ? speechError + " (cliciwch eto · tap again)" : "Gwrando · Listen"}
                   >
                     {speaking ? (
                       <Loader2 size={18} className="spin" />
@@ -959,7 +982,7 @@ export default function App() {
         {mode === "flashcard" ? (
           !flipped && (
             <button onClick={handleFlip} className="reveal-btn mono small">
-              Dangos yr ateb
+              <Bi cy="Dangos yr ateb" en="Show the answer" />
             </button>
           )
         ) : (
@@ -976,11 +999,11 @@ export default function App() {
                     handleCheck();
                   }
                 }}
-                placeholder="Teipiwch eich ateb…"
+                placeholder={english ? "Teipiwch eich ateb · Type your answer" : "Teipiwch eich ateb…"}
                 className="type-input"
               />
               <button type="button" onClick={handleCheck} className="check-btn">
-                Gwirio
+                <Bi stack cy="Gwirio" en="Check" />
               </button>
             </div>
           )
@@ -989,9 +1012,9 @@ export default function App() {
         {mode === "type" && verdict !== null && (
           <div className={`verdict-row mono small ${verdict === "correct" ? "text-moss" : "text-gorse"}`}>
             {verdict === "correct" ? <Check size={16} /> : <Flame size={16} />}
-            {verdict === "correct" ? "Da iawn — cywir!" : "Ddim cweit — dyma'r ateb cywir."}
+            {verdict === "correct" ? <Bi cy="Da iawn — cywir!" en="Well done, correct!" /> : <Bi cy="Ddim cweit — dyma'r ateb cywir." en="Not quite: here's the right answer." />}
             <button onClick={handleOverride} className="link-btn muted">
-              newid barn
+              <Bi cy="newid barn" en="override" />
             </button>
           </div>
         )}
@@ -1005,18 +1028,18 @@ export default function App() {
             variant="gorse"
             onClick={() => setStatus(current.id, STATUS.STRUGGLING)}
           >
-            <Flame size={14} /> Yn anodd
+            <Flame size={14} /> <Bi stack cy="Yn anodd" en="Hard" />
           </FlagButton>
           <FlagButton
             active={status === "mastered"}
             variant="moss"
             onClick={() => setStatus(current.id, STATUS.MASTERED)}
           >
-            <Check size={14} /> Meistrolwyd
+            <Check size={14} /> <Bi stack cy="Meistrolwyd" en="Mastered" />
           </FlagButton>
 
           <button onClick={nextWord} className="next-btn">
-            Nesaf
+            <Bi stack cy="Nesaf" en="Next" />
             <ChevronRight size={15} />
           </button>
         </div>
@@ -1024,6 +1047,7 @@ export default function App() {
 
       <p className="footer-text mono xxs muted">
         {items.length} gair yn y rhestr hon · {sessionSeen} wedi'u gweld y sesiwn yma
+        {english && <><br /><span className="bi-en-line">{items.length} words in this list · {sessionSeen} seen this session</span></>}
       </p>
       <p className="footer-text mono xxs muted version-marker">
         Adeiladwyd {formatBuildTime(__BUILD_TIME__)} · {__COMMIT_SHA__}
@@ -1032,9 +1056,9 @@ export default function App() {
   );
 }
 
-function Shell({ children }) {
+function Shell({ children, english = true }) {
   return (
-    <div className="geirfa-outer">
+    <div className={`geirfa-outer ${english ? "" : "no-en"}`}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
@@ -1092,6 +1116,7 @@ function Shell({ children }) {
         .dot-gorse { background: #E3A33E; }
         .dot-moss { background: #6FA287; }
         .stat-pill { display: flex; align-items: center; }
+        .stat-value { color: #F1EDE4; }
 
         .accuracy-row { padding: 2px 0; }
         .accuracy-value { color: #F1EDE4; font-weight: 500; }
@@ -1223,6 +1248,21 @@ function Shell({ children }) {
 
         .footer-text { margin-top: 30px; text-align: center; }
 
+        /* Bilingual labels */
+        .bi-en { opacity: 0.68; font-size: 0.88em; margin-left: 0.4em; font-family: 'Work Sans', sans-serif; font-weight: 400; letter-spacing: 0; text-transform: none; }
+        .bi-en::before { content: "· "; }
+        .bi-stack { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+        .bi-stack .bi-en { margin-left: 0; font-size: 0.8em; }
+        .bi-stack .bi-en::before { content: ""; }
+        .gender-badge .bi-en::before { content: ""; }
+        .gender-badge .bi-en { margin-left: 0.3em; font-family: inherit; }
+        .bi-en-line { opacity: 0.75; }
+        .bi-cy { white-space: nowrap; }
+        .stat-pill { gap: 6px; }
+        .stat-pill .bi-stack { align-items: flex-start; }
+        .no-en .bi-en { display: none; }
+        .flag-btn, .next-btn, .check-btn { line-height: 1.15; }
+
         .mb-4 { margin-bottom: 14px; }
         .mt-4 { margin-top: 16px; }
         .en { font-family: 'Work Sans', sans-serif; font-weight: 400; font-size: 0.6em; margin-left: 6px; }
@@ -1307,7 +1347,7 @@ function GenderBadge({ g }) {
   const isMasc = g === "m";
   return (
     <span className={`gender-badge ${isMasc ? "gender-m" : "gender-f"}`}>
-      {isMasc ? "g." : "b."}
+      {isMasc ? "g." : "b."}<span className="bi-en" lang="en">{isMasc ? "masc." : "fem."}</span>
     </span>
   );
 }
@@ -1316,7 +1356,8 @@ function StatPill({ label, value, dotClass }) {
   return (
     <span className="stat-pill">
       <span className={`dot ${dotClass}`} />
-      {label} {value}
+      {label}
+      <span className="stat-value">{value}</span>
     </span>
   );
 }

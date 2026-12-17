@@ -105,3 +105,11 @@ searched for. Suggestions come from `public/geiriadur-en-cy.json`
 Older, literary or rare words rank lower. If nothing fits, "Add it
 yourself" opens a two-field form (Welsh, English), with type, gender and
 note folded under "More details"; that form uses the spelling check.
+
+## English help for beginners
+
+Every Welsh label has its English beside or under it in smaller, lighter
+text (the `Bi` component in `src/Bi.jsx`). Learners can switch the English
+off with "Saesneg: ymlaen · English: on"; the choice is saved in
+`geirfa-english-v1`. "Ailosod cynnydd · Reset progress" now asks for a
+second tap before clearing progress.
