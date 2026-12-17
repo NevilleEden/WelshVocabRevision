@@ -502,12 +502,12 @@ const STORAGE_KEY = "geirfa-progress-v1";
 const POOL_KEY = "geirfa-pool-v1"; // which list to revise: all | site | mine
 const VOICE_KEY = "geirfa-voice-v1";
 
-// Voices offered by Bangor's speech service (checked Dec 2026: there is
-// no southern male voice).
+// Bangor's speech service has northern and southern female voices but
+// no southern male one (checked Dec 2026), so both choices use a female
+// voice and the menu offers North or South only.
 const VOICES = [
-  ["gwryw-gogledd-pro", "Llais: Gogledd, gwryw · North, male"],
-  ["benyw-gogledd-pro", "Llais: Gogledd, benyw · North, female"],
-  ["benyw-deheuol-pro", "Llais: De, benyw · South, female"],
+  ["benyw-gogledd-pro", "Llais: Gogledd · North"],
+  ["benyw-deheuol-pro", "Llais: De · South"],
 ];
 
 function loadVoice() {
