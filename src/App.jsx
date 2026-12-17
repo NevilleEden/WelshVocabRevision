@@ -500,6 +500,24 @@ function pickWeighted(items, progress, avoidId) {
 
 const STORAGE_KEY = "geirfa-progress-v1";
 const POOL_KEY = "geirfa-pool-v1"; // which list to revise: all | site | mine
+const VOICE_KEY = "geirfa-voice-v1";
+
+// Voices offered by Bangor's speech service (checked Dec 2026: there is
+// no southern male voice).
+const VOICES = [
+  ["gwryw-gogledd-pro", "Llais: Gogledd, gwryw · North, male"],
+  ["benyw-gogledd-pro", "Llais: Gogledd, benyw · North, female"],
+  ["benyw-deheuol-pro", "Llais: De, benyw · South, female"],
+];
+
+function loadVoice() {
+  try {
+    const v = localStorage.getItem(VOICE_KEY);
+    return VOICES.some(([id]) => id === v) ? v : VOICES[0][0];
+  } catch (e) {
+    return VOICES[0][0];
+  }
+}
 
 const keyOf = (cy) => norm(cy).replace(/\s+/g, "-");
 
@@ -568,10 +586,15 @@ export default function App() {
   // Welsh pronunciation, via Bangor University's free Techiaith TTS API
   // (api.techiaith.cymru/speak/v3) — a genuine Welsh voice, not a browser
   // system voice (no such thing is currently available on most devices).
-  // We use their Piper model in Welsh-only mode ("cy") with a Gogledd
-  // speaker, since it's the fastest/most predictable engine for short,
+  // We use their Piper model in Welsh-only mode ("cy") with the learner's
+  // chosen voice (see VOICES), since it's the fastest/most predictable engine for short,
   // isolated words, and Welsh-only mode avoids any risk of a short word
   // being mis-detected as English by the bilingual model.
+  const [voice, setVoiceState] = useState(loadVoice);
+  const setVoice = (v) => {
+    setVoiceState(v);
+    try { localStorage.setItem(VOICE_KEY, v); } catch (e) { /* ignore */ }
+  };
   const [speaking, setSpeaking] = useState(false);
   const [speechError, setSpeechError] = useState(null);
   const audioRef = useRef(null);
@@ -582,7 +605,7 @@ export default function App() {
     const url =
       "https://api.techiaith.cymru/speak/v3/api/piper?text=" +
       encodeURIComponent(text) +
-      "&speaker_id=gwryw-gogledd-pro&model=cy";
+      "&speaker_id=" + encodeURIComponent(voice) + "&model=cy";
 
     // <audio src> rather than fetch() — fetch() to this domain gets
     // blocked outright ("Failed to fetch", a CORS wall), but <audio>
@@ -601,7 +624,7 @@ export default function App() {
       setSpeaking(false);
       setSpeechError("Methu chwarae (" + (err.name || "gwall") + ")");
     });
-  }, []);
+  }, [voice]);
 
   const [attempted, setAttempted] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -844,6 +867,17 @@ export default function App() {
           <ArrowLeftRight size={13} />
           {direction === "cy-en" ? "Cymraeg → Saesneg" : "Saesneg → Cymraeg"}
         </button>
+
+        <label className="voice-pick pill-btn mono xs">
+          <Volume2 size={13} />
+          <select
+            value={voice}
+            onChange={(e) => { setVoice(e.target.value); setSpeechError(null); }}
+            aria-label="Llais · Voice"
+          >
+            {VOICES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
       </div>
 
       {/* The card */}
@@ -1206,6 +1240,9 @@ function Shell({ children }) {
         .mywords-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; color: #F1EDE4; }
         .mywords-cy { font-weight: 600; }
         .empty-card { text-align: center; }
+        .voice-pick { position: relative; padding-right: 10px; }
+        .voice-pick select { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; outline: none; max-width: 250px; }
+        .voice-pick select option { color: #171A1E; }
         .spell-box { border: 1px solid rgba(227,163,62,0.4); background: rgba(227,163,62,0.07); border-radius: 12px; padding: 10px 12px; }
         .spell-head { margin: 0 0 6px; }
         .spell-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0; color: #F1EDE4; font-size: 14px; }

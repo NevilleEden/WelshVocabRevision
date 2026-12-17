@@ -86,3 +86,11 @@ form (nghadair → cadair, ddysgu → dysgu, henw → enw). Unknown words
 get up to three suggestions (a swapped pair of letters counts as one
 mistake). The check only warns: pressing Add again keeps the word,
 because some correct dialect words (e.g. moyn) aren't in the list.
+
+## Voice choice
+
+The listen button can use any of the three Bangor voices that answer on
+the speech service (checked December 2026): northern male
+(`gwryw-gogledd-pro`, the default), northern female
+(`benyw-gogledd-pro`) and southern female (`benyw-deheuol-pro`). There is
+no southern male voice. The choice is saved in `geirfa-voice-v1`.
