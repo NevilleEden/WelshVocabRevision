@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Download, Upload, X } from "lucide-react";
+import { Plus, Trash2, Download, Upload, X, Search, Check } from "lucide-react";
 import { loadSpellList, checkWelsh } from "./spell.js";
+import { loadLookup, lookup } from "./lookup.js";
 
 /* ---------------------------------------------------------------
    A learner's own words.
@@ -29,6 +30,8 @@ export const TYPES = [
   ["idiom", "idiom"],
   ["pattern", "patrwm · pattern"],
 ];
+
+const TYPE_SHORT = { noun: "enw", verb: "berf", adj: "ans.", adv: "adf.", prep: "ardd.", idiom: "idiom", pattern: "patrwm", proper: "enw priod" };
 
 const clean = (s, max) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -69,7 +72,7 @@ export function saveOwnWords(list) {
   }
 }
 
-export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, progress, saveProgress, onClose }) {
+export default function MyWords({ ownWords, setOwnWords, siteWords, builtInKeys, keyOf, progress, saveProgress, onClose }) {
   const empty = { cy: "", en: "", type: "", g: "", note: "" };
   const [draft, setDraft] = useState(empty);
   const [message, setMessage] = useState(null); // { kind: 'ok'|'warn', text }
@@ -81,11 +84,38 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
   const [checkedCy, setCheckedCy] = useState(null);
   const [spellOk, setSpellOk] = useState(null); // null loading, true ready, false unavailable
 
+  // Word search: type English (or Welsh), tap a suggestion to add it.
+  const [query, setQuery] = useState("");
+  const [lookupOk, setLookupOk] = useState(null);
+  const [showManual, setShowManual] = useState(false);
+  const searchRef = useRef(null);
+
   useEffect(() => {
     let live = true;
     loadSpellList().then((ok) => live && setSpellOk(ok));
+    loadLookup().then((ok) => live && setLookupOk(ok));
+    setTimeout(() => searchRef.current && searchRef.current.focus(), 50);
     return () => { live = false; };
   }, []);
+
+  const results = lookupOk !== null || query ? lookup(query, siteWords) : [];
+
+  const addWord = (raw) => {
+    const w = sanitiseWord(raw);
+    if (!w) return false;
+    const k = keyOf(w.cy);
+    if (ownWords.some((x) => keyOf(x.cy) === k)) {
+      setMessage({ kind: "warn", text: `Mae “${w.cy}” yn eich rhestr yn barod. · “${w.cy}” is already in your list.` });
+      return false;
+    }
+    if (ownWords.length >= MAX_WORDS) {
+      setMessage({ kind: "warn", text: `Uchafswm ${MAX_WORDS} gair. · Limit of ${MAX_WORDS} words.` });
+      return false;
+    }
+    setOwnWords([w, ...ownWords]);
+    setMessage({ kind: "ok", text: `Wedi ychwanegu “${w.cy}”. · Added “${w.cy}”.` });
+    return true;
+  };
 
   const ownKeys = new Set(ownWords.map((w) => keyOf(w.cy)));
 
@@ -229,6 +259,62 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
         </button>
       </div>
 
+      <div className="field">
+        <span className="mono xxs muted">Chwilio am air · Find a word (English or Welsh)</span>
+        <div className="search-wrap">
+          <Search size={15} className="search-icon" />
+          <input
+            ref={searchRef}
+            className="type-input search-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.e. chair, cadair"
+            autoComplete="off"
+            spellCheck="false"
+          />
+        </div>
+      </div>
+
+      {query.trim().length >= 2 && (
+        <ul className="results">
+          {lookupOk === null && results.length === 0 && <li className="mono xs muted">Yn llwytho… · Loading…</li>}
+          {lookupOk !== null && results.length === 0 && (
+            <li className="mono xs muted">Dim awgrymiadau. · No suggestions. Try another word, or add it yourself below.</li>
+          )}
+          {results.map((r) => {
+            const have = ownWords.some((x) => keyOf(x.cy) === keyOf(r.cy));
+            return (
+              <li key={r.cy + "|" + r.type + "|" + r.g + "|" + r.source} className="result">
+                <div className="result-text">
+                  <span className="result-cy" style={r.g === "m" ? { color: "#7FB0E0" } : r.g === "f" ? { color: "#E896B8" } : undefined}>{r.cy}</span>
+                  {r.g && <span className="mono xxs muted"> {r.g === "m" ? "g." : "b."}</span>}
+                  {r.type && <span className="mono xxs muted"> · {TYPE_SHORT[r.type] || r.type}</span>}
+                  {r.source === "site" && <span className="site-tag mono xxs">rhestr y wefan</span>}
+                  <div className="result-en">{r.en}</div>
+                </div>
+                {have ? (
+                  <span className="mono xs text-moss result-have"><Check size={14} /> Gennych</span>
+                ) : (
+                  <button type="button" className="sugg-btn mono xs" onClick={() => addWord({ cy: r.cy, en: r.en, type: r.type, g: r.g, note: r.note })}>
+                    <Plus size={13} /> Ychwanegu
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <button type="button" className="link-btn manual-toggle muted" onClick={() => {
+          if (!showManual && query.trim() && !draft.en && results.length === 0) {
+            setDraft((d) => ({ ...d, en: query.trim().slice(0, MAX_EN) }));
+          }
+          setShowManual((v) => !v);
+        }}>
+        {showManual ? "Cuddio · Hide" : "Methu dod o hyd iddo? Ychwanegu eich hun · Can't find it? Add it yourself"}
+      </button>
+
+      {showManual && (
       <form onSubmit={add} className="mywords-form">
         <label className="field">
           <span className="mono xxs muted">Cymraeg *</span>
@@ -238,6 +324,8 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
           <span className="mono xxs muted">Saesneg · English *</span>
           <input className="type-input" value={draft.en} onChange={update("en")} maxLength={MAX_EN} autoComplete="off" lang="en" />
         </label>
+        <details className="more">
+        <summary className="mono xxs muted">Mwy o fanylion (dewisol) · More details (optional)</summary>
         <div className="field-row">
           <label className="field">
             <span className="mono xxs muted">Math · Type</span>
@@ -258,6 +346,7 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
           <span className="mono xxs muted">Nodyn · Note</span>
           <input className="type-input" value={draft.note} onChange={update("note")} maxLength={MAX_NOTE} autoComplete="off" placeholder="e.e. lluosog, enghraifft · e.g. plural, example" />
         </label>
+        </details>
         {issues.length > 0 && (
           <div className="spell-box" role="status">
             <p className="mono xs text-gorse spell-head">
@@ -286,6 +375,7 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
           <Plus size={15} /> {issues.length > 0 && checkedCy === sanitiseWord(draft)?.cy ? "Ychwanegu beth bynnag · Add anyway" : "Ychwanegu · Add"}
         </button>
       </form>
+      )}
 
       {message && <p className={`mono xs mywords-msg ${message.kind === "ok" ? "text-moss" : "text-gorse"}`} role="status">{message.text}</p>}
 
@@ -305,6 +395,7 @@ export default function MyWords({ ownWords, setOwnWords, builtInKeys, keyOf, pro
         {spellOk === false
           ? "Methu llwytho'r rhestr sillafu: dim gwirio am y tro. · Spelling list didn't load: no checking for now."
           : <>Gwirio sillafu gyda geiriadur sillafu Prifysgol Bangor · Spelling check uses Bangor University's spelling dictionary (<a href="/NOTICE-geiriau-sillafu.txt" target="_blank" rel="noopener" className="muted">LGPL</a>).</>}
+        <br />Awgrymiadau o Wiktionary · Suggestions adapted from Wiktionary (<a href="/NOTICE-geiriadur-en-cy.txt" target="_blank" rel="noopener" className="muted">CC BY-SA 4.0</a>). Gwiriwch eiriau pwysig yn <a href="https://geiriadur.ac.uk/gpc/gpc.html" target="_blank" rel="noopener" className="muted">GPC</a>.
       </p>
 
       {ownWords.length > 0 ? (

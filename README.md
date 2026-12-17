@@ -93,3 +93,15 @@ The listen button offers North or South, both female voices from Bangor's
 speech service: `benyw-gogledd-pro` (the default) and `benyw-deheuol-pro`.
 There is no southern male voice (checked December 2026), so gender isn't
 offered as a choice. The choice is saved in `geirfa-voice-v1`.
+
+## Finding a word to add
+
+The "Fy ngeiriau" panel opens on a search box. Learners type English (or
+Welsh, mutations allowed) and tap a suggestion to add it; the type and,
+for nouns, the gender come with it, and the saved meaning is the one they
+searched for. Suggestions come from `public/geiriadur-en-cy.json`
+(about 10,700 entries adapted from Wiktionary, CC BY-SA 4.0; see
+`public/NOTICE-geiriadur-en-cy.txt`) and from the site's own list.
+Older, literary or rare words rank lower. If nothing fits, "Add it
+yourself" opens a two-field form (Welsh, English), with type, gender and
+note folded under "More details"; that form uses the spelling check.

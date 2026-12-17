@@ -1,0 +1,10 @@
+geiriadur-en-cy.json — the word suggestions in Geirfa's "Fy ngeiriau" panel.
+
+Adapted from the Welsh entries of Wiktionary (https://en.wiktionary.org),
+extracted with wiktextract (https://kaikki.org), via the Odliadur app's
+meanings.json. Shortened glosses; grammatical forms, names, letters and
+affixes removed.
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 licence
+(CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+This file is shared under the same licence.

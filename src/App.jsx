@@ -732,6 +732,7 @@ export default function App() {
     <MyWords
       ownWords={ownWords}
       setOwnWords={setOwnWords}
+      siteWords={WORDS}
       builtInKeys={builtInKeys}
       keyOf={keyOf}
       progress={progress}
@@ -1243,6 +1244,20 @@ function Shell({ children }) {
         .voice-pick { position: relative; padding-right: 10px; }
         .voice-pick select { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; outline: none; max-width: 250px; }
         .voice-pick select option { color: #171A1E; }
+        .search-wrap { position: relative; }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9BA3AD; pointer-events: none; }
+        .search-input { width: 100%; padding-left: 38px; }
+        .results { list-style: none; padding: 0; margin: 10px 0 4px; display: grid; gap: 6px; }
+        .result { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.07); }
+        .result-text { min-width: 0; color: #F1EDE4; }
+        .result-cy { font-weight: 600; font-size: 16px; }
+        .result-en { color: #9BA3AD; font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+        .result-have { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .result .sugg-btn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
+        .site-tag { margin-left: 6px; color: #6FA287; border: 1px solid rgba(111,162,135,0.45); border-radius: 999px; padding: 1px 6px; }
+        .manual-toggle { margin: 12px 0 10px; display: block; margin-left: 0; text-align: left; color: #9BA3AD; }
+        .more summary { cursor: pointer; padding: 4px 0; }
+        .more[open] summary { margin-bottom: 8px; }
         .spell-box { border: 1px solid rgba(227,163,62,0.4); background: rgba(227,163,62,0.07); border-radius: 12px; padding: 10px 12px; }
         .spell-head { margin: 0 0 6px; }
         .spell-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0; color: #F1EDE4; font-size: 14px; }
