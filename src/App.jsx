@@ -1290,6 +1290,9 @@ function Shell({ children, english = true }) {
         .add-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .mywords-msg { margin: 12px 0 0; }
         .mywords-backup { margin-top: 16px; }
+        .moved-notice { border: 2px solid #c8102e; border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; background: rgba(200,16,46,0.08); }
+        .moved-notice p { margin: 6px 0 0; }
+        .moved-notice a { color: inherit; font-weight: 600; }
         .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .mywords-privacy { margin: 10px 0 14px; line-height: 1.5; }
         .mywords-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
@@ -1352,6 +1355,13 @@ function Shell({ children, english = true }) {
           <h1 className="chalk-display">Geirfa</h1>
           <p>Adolygu Geirfa Gymraeg — Revising Welsh Vocabulary</p>
         </header>
+        {typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app") && (
+          <div className="moved-notice" role="note">
+            <strong>Mae Geirfa wedi symud · Geirfa has moved</strong>
+            <p>Y cyfeiriad newydd: <a href="https://geirfa.cymraegiadur.cymru/">geirfa.cymraegiadur.cymru</a></p>
+            <p className="en">If you've added your own words: open <em>Fy ngeiriau</em> here, tap <em>Download backup</em>, then load that file at the new address. Your words stay here too until you move them.</p>
+          </div>
+        )}
         {children}
       </div>
     </div>
