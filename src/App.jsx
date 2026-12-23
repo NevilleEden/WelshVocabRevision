@@ -384,11 +384,13 @@ function formatBuildTime(iso) {
   try {
     const d = new Date(iso);
     return d.toLocaleString("en-GB", {
+      timeZone: "Europe/London",
       day: "numeric",
       month: "short",
+      year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-    });
+    }) + " (UK time)";
   } catch (e) {
     return iso;
   }
@@ -1097,7 +1099,7 @@ export default function App() {
         <br /><span className="bi-en-line">Part of <a className="home-foot" href="https://cymraegiadur.cymru/">Cymraegiadur</a>, a free guide for Welsh learners</span>
       </p>
       <p className="footer-text mono xxs muted version-marker">
-        Adeiladwyd {formatBuildTime(__BUILD_TIME__)} · {__COMMIT_SHA__}
+        Fersiwn · Version: {formatBuildTime(__BUILD_TIME__)} · {__COMMIT_SHA__}
       </p>
     </Shell>
   );
