@@ -288,7 +288,7 @@ export default function MyWords({ ownWords, setOwnWords, siteWords, builtInKeys,
             return (
               <li key={r.cy + "|" + r.type + "|" + r.g + "|" + r.source} className="result">
                 <div className="result-text">
-                  <span className="result-cy" style={r.g === "m" ? { color: "#7FB0E0" } : r.g === "f" ? { color: "#E896B8" } : undefined}>{r.cy}</span>
+                  <span className="result-cy" style={r.g === "m" ? { color: "var(--gm)" } : r.g === "f" ? { color: "var(--gf)" } : undefined}>{r.cy}</span>
                   {(r.type || r.g) && (
                     <span className="mono xxs muted">
                       {" "}{[TYPE_SHORT[r.type] || r.type, r.g === "m" ? "g." : r.g === "f" ? "b." : ""].filter(Boolean).join(" ")}
@@ -409,7 +409,7 @@ export default function MyWords({ ownWords, setOwnWords, siteWords, builtInKeys,
           {ownWords.map((w) => (
             <li key={keyOf(w.cy)} className="mywords-item">
               <div>
-                <span className="mywords-cy" style={w.g === "m" ? { color: "#7FB0E0" } : w.g === "f" ? { color: "#E896B8" } : undefined}>{w.cy}</span>
+                <span className="mywords-cy" style={w.g === "m" ? { color: "var(--gm)" } : w.g === "f" ? { color: "var(--gf)" } : undefined}>{w.cy}</span>
                 <span className="muted"> — {w.en}</span>
               </div>
               <button onClick={() => remove(w)} className="ghost-btn" aria-label={`Dileu ${w.cy} · Remove`} title="Dileu · Remove">
