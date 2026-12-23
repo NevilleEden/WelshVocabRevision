@@ -1107,7 +1107,7 @@ function Shell({ children, english = true, theme = "dark" }) {
   return (
     <div className={`geirfa-outer ${english ? "" : "no-en"} ${theme === "light" ? "theme-light" : ""}`}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700&family=Nunito:wght@500;600;700;800;900&display=swap');
 
         .geirfa-outer {
           --bg: #23262B; --card1: #34383F; --card2: #2C2F35; --chalk: #F1EDE4; --on-chalk: #171A1E;
@@ -1144,7 +1144,7 @@ function Shell({ children, english = true, theme = "dark" }) {
           align-items: flex-start;
           padding: 24px 16px;
           background: var(--bg);
-          font-family: 'Work Sans', sans-serif;
+          font-family: 'Nunito', system-ui, sans-serif;
           box-sizing: border-box;
           overflow-x: hidden;
         }
@@ -1152,10 +1152,10 @@ function Shell({ children, english = true, theme = "dark" }) {
         .geirfa-root { width: 100%; max-width: 560px; }
 
         .chalk-display { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; letter-spacing: 0.01em; color: var(--chalk); }
-        .mono { font-family: 'IBM Plex Mono', monospace; }
-        .small { font-size: 13px; }
-        .xs { font-size: 12px; }
-        .xxs { font-size: 11px; }
+        .mono { font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; }
+        .small { font-size: 14px; }
+        .xs { font-size: 13px; }
+        .xxs { font-size: 12.5px; }
         .muted { color: var(--muted); }
         .uppercase { text-transform: uppercase; }
         .spaced { letter-spacing: 0.08em; }
@@ -1163,7 +1163,7 @@ function Shell({ children, english = true, theme = "dark" }) {
         .text-moss { color: var(--green); }
 
         .gender-badge {
-          font-family: 'IBM Plex Mono', monospace;
+          font-family: 'Nunito', system-ui, sans-serif;
           font-size: 10px;
           font-weight: 500;
           letter-spacing: 0.04em;
@@ -1222,7 +1222,7 @@ function Shell({ children, english = true, theme = "dark" }) {
           display: flex; align-items: center; gap: 6px;
           background: transparent; border: none; color: var(--muted);
           padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-          font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+          font-family: 'Nunito', system-ui, sans-serif; font-size: 12px;
           transition: all 0.15s ease;
         }
         .toggle-btn.active { background: var(--chalk); color: var(--on-chalk); }
@@ -1252,7 +1252,8 @@ function Shell({ children, english = true, theme = "dark" }) {
         .speak-btn-error { border-color: rgba(var(--gorse-rgb), 0.5); color: var(--gorse); }
         .speak-btn-error:hover:not(:disabled) { border-color: var(--gorse); background: rgba(var(--gorse-rgb), 0.12); }
         .prompt-text {
-          font-size: clamp(24px, 6.5vw, 34px);
+          font-family: 'Nunito', system-ui, sans-serif; font-weight: 900; letter-spacing: 0;
+          font-size: clamp(26px, 7vw, 36px);
           margin: 0;
           word-break: break-word;
           overflow-wrap: break-word;
@@ -1260,7 +1261,8 @@ function Shell({ children, english = true, theme = "dark" }) {
         }
         .answer-area { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(var(--ink-rgb), 0.1); width: 100%; }
         .answer-text {
-          font-size: clamp(17px, 4.5vw, 22px);
+          font-weight: 700;
+          font-size: clamp(18px, 4.8vw, 23px);
           color: rgba(var(--chalk-rgb), 0.92);
           margin: 0;
           word-break: break-word;
@@ -1280,7 +1282,7 @@ function Shell({ children, english = true, theme = "dark" }) {
         .type-input {
           flex: 1; border-radius: 12px; background: rgba(var(--shade-rgb), 0.22);
           border: 1px solid rgba(var(--ink-rgb), 0.15); padding: 13px 16px;
-          color: var(--chalk); font-size: 15px; font-family: 'Work Sans', sans-serif;
+          color: var(--chalk); font-size: 15px; font-family: 'Nunito', system-ui, sans-serif;
           outline: none; transition: border-color 0.15s ease;
         }
         .type-input::placeholder { color: rgba(var(--muted-rgb), 0.6); }
@@ -1296,7 +1298,7 @@ function Shell({ children, english = true, theme = "dark" }) {
         .link-btn {
           margin-left: auto; background: none; border: none; cursor: pointer;
           text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px;
-          font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+          font-family: 'Nunito', system-ui, sans-serif; font-size: 12px;
         }
         .link-btn:hover { color: var(--chalk); }
 
@@ -1305,7 +1307,7 @@ function Shell({ children, english = true, theme = "dark" }) {
           display: flex; align-items: center; gap: 6px;
           border-radius: 999px; padding: 10px 16px; font-size: 12px;
           min-height: 40px;
-          font-family: 'IBM Plex Mono', monospace; cursor: pointer; background: transparent;
+          font-family: 'Nunito', system-ui, sans-serif; cursor: pointer; background: transparent;
           border: 1px solid; transition: all 0.15s ease;
         }
         .flag-gorse { color: var(--gorse); border-color: rgba(var(--gorse-rgb), 0.4); }
@@ -1326,7 +1328,7 @@ function Shell({ children, english = true, theme = "dark" }) {
         .footer-text { margin-top: 30px; text-align: center; }
 
         /* Bilingual labels */
-        .bi-en { opacity: 0.68; font-size: 0.88em; margin-left: 0.4em; font-family: 'Work Sans', sans-serif; font-weight: 400; letter-spacing: 0; text-transform: none; }
+        .bi-en { opacity: 0.8; font-size: 0.88em; margin-left: 0.4em; font-family: 'Nunito', system-ui, sans-serif; font-weight: 600; letter-spacing: 0; text-transform: none; }
         .bi-en::before { content: "· "; }
         .bi-stack { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
         .bi-stack .bi-en { margin-left: 0; font-size: 0.8em; }
@@ -1334,7 +1336,7 @@ function Shell({ children, english = true, theme = "dark" }) {
         .gender-badge .bi-en::before { content: ""; }
         .gender-badge .bi-en { margin-left: 0.3em; font-family: inherit; }
         .bi-en-line { opacity: 0.75; }
-        .bi-en-always { opacity: 0.8; font-size: 0.8em; font-family: 'Work Sans', sans-serif; }
+        .bi-en-always { opacity: 0.8; font-size: 0.8em; font-family: 'Nunito', system-ui, sans-serif; }
         .english-toggle { padding: 5px 12px; }
         .english-toggle.is-on { border-color: rgba(var(--sb-rgb), 0.6); color: var(--sb-text); }
         .english-toggle:not(.is-on) { border-color: rgba(var(--gorse-rgb), 0.6); color: var(--gorse); }
@@ -1346,7 +1348,7 @@ function Shell({ children, english = true, theme = "dark" }) {
 
         .mb-4 { margin-bottom: 14px; }
         .mt-4 { margin-top: 16px; }
-        .en { font-family: 'Work Sans', sans-serif; font-weight: 400; font-size: 0.6em; margin-left: 6px; }
+        .en { font-family: 'Nunito', system-ui, sans-serif; font-weight: 400; font-size: 0.6em; margin-left: 6px; }
         .own-badge { color: var(--purple); border: 1px solid rgba(var(--purple-rgb), 0.45); background: rgba(var(--purple-rgb), 0.12); padding: 2px 7px; border-radius: 999px; }
         .mywords-title { font-size: 22px; margin: 0; }
         .mywords-form { display: grid; gap: 10px; }
