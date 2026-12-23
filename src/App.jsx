@@ -15,6 +15,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import { articleForm } from "./article.js";
 import MyWords, { loadOwnWords, saveOwnWords, OWN_PREFIX } from "./MyWords.jsx";
 import Bi from "./Bi.jsx";
 
@@ -986,6 +987,7 @@ export default function App() {
               </button>
             )}
           </div>
+          {promptIsWelsh && current.type === "noun" && <ArticleLine item={current} onSpeak={speakWelsh} speaking={speaking} />}
 
           {showAnswer && (
             <div className="answer-area">
@@ -1013,6 +1015,7 @@ export default function App() {
                   </button>
                 )}
               </div>
+              {!promptIsWelsh && current.type === "noun" && <ArticleLine item={current} onSpeak={speakWelsh} speaking={speaking} />}
               {current.note && <p className="note-text">{current.note}</p>}
             </div>
           )}
@@ -1127,6 +1130,10 @@ function Shell({ children, english = true, theme = "dark" }) {
         .geirfa-outer.theme-light .slate-card { box-shadow: 0 1px 2px rgba(60,50,30,0.06), 0 10px 24px -14px rgba(60,50,30,0.25); }
         .slate-card.card-g-m { border-top: 4px solid var(--gm); }
         .slate-card.card-g-f { border-top: 4px solid var(--gf); }
+        .article-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 0; font-size: 17px; color: var(--muted); }
+        .article-line b { font-weight: 600; }
+        .article-note { font-size: 12px; }
+        .speak-btn.speak-btn-sm { width: 28px; height: 28px; }
         .theme-btn { padding: 5px 12px; }
 
         .geirfa-outer {
@@ -1425,6 +1432,26 @@ function Shell({ children, english = true, theme = "dark" }) {
         {children}
       </div>
     </div>
+  );
+}
+
+// "y gath" line under a noun: shows the soft mutation after the article on feminine
+// nouns, and that masculine nouns don't change. Built by rule in article.js.
+function ArticleLine({ item, onSpeak, speaking }) {
+  const a = articleForm(item.cy, item.g, item.note || "");
+  if (!a) return null;
+  const col = item.g === "f" ? "var(--gf)" : "var(--gm)";
+  const art = a.dropped && a.article === "yr" ? <b style={{ color: col }}>yr</b> : a.article;
+  const form = a.changed ? <><b style={{ color: col }}>{a.form.slice(0, a.changed)}</b>{a.form.slice(a.changed)}</> : a.form;
+  const phrase = a.article + " " + a.form;
+  return (
+    <p className="article-line">
+      <span lang="cy">{art} {form}</span>
+      {item.g === "m" && <span className="article-note"> <Bi cy="(dim treiglad)" en="no mutation" /></span>}
+      <button onClick={() => onSpeak(phrase)} disabled={speaking} className="speak-btn speak-btn-sm" title={"Gwrando · Listen: " + phrase} aria-label={"Gwrando · Listen: " + phrase}>
+        <Volume2 size={14} />
+      </button>
+    </p>
   );
 }
 
