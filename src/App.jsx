@@ -612,6 +612,10 @@ export default function App() {
       return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     } catch (e) { return "dark"; }
   });
+  // Paint the page behind the app too, so no white edges show around it.
+  useEffect(() => {
+    try { document.body.style.margin = "0"; document.body.style.background = theme === "light" ? "#F4F1EA" : "#23262B"; } catch (e) { /* ignore */ }
+  }, [theme]);
   const toggleTheme = () => {
     setThemeState((t) => {
       const n = t === "light" ? "dark" : "light";
