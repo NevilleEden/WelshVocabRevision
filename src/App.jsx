@@ -1060,6 +1060,10 @@ export default function App() {
         {items.length} gair yn y rhestr hon · {sessionSeen} wedi'u gweld y sesiwn yma
         {english && <><br /><span className="bi-en-line">{items.length} words in this list · {sessionSeen} seen this session</span></>}
       </p>
+      <p className="footer-text xxs muted">
+        Rhan o <a className="home-foot" href="https://cymraegiadur.cymru/">Gymraegiadur</a>: canllaw am ddim i ddysgwyr Cymraeg
+        <br /><span className="bi-en-line">Part of <a className="home-foot" href="https://cymraegiadur.cymru/">Cymraegiadur</a>, a free guide for Welsh learners</span>
+      </p>
       <p className="footer-text mono xxs muted version-marker">
         Adeiladwyd {formatBuildTime(__BUILD_TIME__)} · {__COMMIT_SHA__}
       </p>
@@ -1119,6 +1123,9 @@ function Shell({ children, english = true }) {
         .mb-6 { margin-bottom: 22px; }
 
         .geirfa-header { margin-bottom: 22px; }
+        .home-link { display: inline-block; font-size: 13px; font-weight: 600; color: #9BA3AD; text-decoration: none; margin-bottom: 6px; }
+        .home-link:hover, .home-foot:hover { text-decoration: underline; }
+        .home-foot { color: inherit; }
         .geirfa-header h1 { font-size: 26px; margin: 0; }
         .geirfa-header p { color: #9BA3AD; font-size: 14px; margin: 4px 0 0; }
 
@@ -1352,6 +1359,7 @@ function Shell({ children, english = true }) {
       `}</style>
       <div className="geirfa-root">
         <header className="geirfa-header">
+          <a className="home-link" href="https://cymraegiadur.cymru/">← Cymraegiadur</a>
           <h1 className="chalk-display">Geirfa</h1>
           <p>Adolygu Geirfa Gymraeg — Revising Welsh Vocabulary</p>
         </header>
